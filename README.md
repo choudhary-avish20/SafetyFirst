@@ -2,6 +2,16 @@
 
 SafetyFirst helps developers review cookies and response headers on a page they have permission to assess. The dashboard shows a browser timeline, an executive summary and a technical report with the evidence behind each decision.
 
+## Competition demo
+
+This branch runs a live proof of concept on a single sample storefront at `/demo.html`. The API accepts one start every 15 seconds and 30 per rolling hour across all visitors. Limits reset on restart. Use one backend process. History is shared and temporary.
+
+1. Deploy the `demo` branch on Render using the root `render.yaml`. Set `TINYFISH_API_KEY` on Render only. Set `ALLOWED_ORIGINS` to the exact HTTPS frontend origin without a trailing slash. Use `https://placeholder.invalid` until Vercel assigns a URL.
+2. Deploy `frontend` from `demo` on Vercel. Set `NEXT_PUBLIC_API_URL` to the Render service origin. Update Render with the final Vercel production origin and open that exact address for judging.
+3. When the separate full platform is ready, set `NEXT_PUBLIC_PLATFORM_URL` to its HTTPS frontend URL on Vercel and redeploy the demo. The banner will replace “Full platform coming soon” with “Open full platform”. The link opens a new tab and does not change demo permissions.
+
+For local testing use http://localhost:3000 as the first allowed origin. The demo limits are always enabled on this branch.
+
 ## Scope
 
 One browser session provides observations for ten selected OWASP ASVS 5.0.0 V3 controls. The report covers cookie attributes and size (V3.3.1–5), HSTS, CSP, content type protection, referrer policy and framing (V3.4.1 and V3.4.3–6). Some controls require application context and remain manual by design.
@@ -42,7 +52,7 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). For a local production build, set NEXT_PUBLIC_API_URL to http://localhost:8000 before building. The default production configuration points to the hosted backend. Next.js downloads Geist during the build.
+Open [localhost:3000](http://localhost:3000). For a local production build, set NEXT_PUBLIC_API_URL to http://localhost:8000 before building. Production deployments require NEXT_PUBLIC_API_URL. Next.js downloads Geist during the build.
 
 ## API and tests
 

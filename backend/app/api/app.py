@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.config import SCREENSHOTS_DIR, ROOT_DIR, ALLOWED_ORIGINS
+from app.config import SCREENSHOTS_DIR, ALLOWED_ORIGINS
 from app.core.database import init_db
 from app.api.routes.scans import router as scans_router
 
@@ -29,10 +29,6 @@ def create_app() -> FastAPI:
 
     app.include_router(scans_router)
     app.include_router(scans_router, prefix="/api")
-
-    frontend_dir = ROOT_DIR / "frontend"
-    if frontend_dir.exists():
-        app.mount("/", StaticFiles(directory=str(frontend_dir), html=True), name="frontend")
 
     return app
 

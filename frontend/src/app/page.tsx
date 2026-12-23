@@ -291,7 +291,7 @@ function ScanPreview() {
 /* ------------------------------------------------------------------ */
 
 const steps = [
-  { title: "Enter a URL", text: "Enter the address of an app you can assess." },
+  { title: "Start an assessment", text: "Run a live check on the sample storefront." },
   { title: "We verify it", text: "Browser checks review cookies and response headers." },
   { title: "Read the report", text: "See coverage, findings and what needs manual review." },
 ];
@@ -366,7 +366,7 @@ export default function HomePage() {
             <div className="mx-auto max-w-3xl text-center">
               <Reveal>
                 <h1 className="hero-heading text-4xl font-semibold tracking-[-0.04em] text-[#0f1c28] sm:text-6xl">
-                  Know how secure your product really is.
+                  See how a browser checks a storefront.
                 </h1>
               </Reveal>
               <Reveal delay={120}>

@@ -110,6 +110,7 @@ class TestLangGraphWorkflow(unittest.IsolatedAsyncioTestCase):
 
 class TestAssessmentAPI(unittest.TestCase):
     def test_history_round_trip(self):
+        from collections import deque
         from fastapi.testclient import TestClient
         from sqlalchemy.pool import StaticPool
         from sqlmodel import create_engine
@@ -125,14 +126,19 @@ class TestAssessmentAPI(unittest.TestCase):
             on_step_callback(result["agent_trace"])
             return result["final_report"]
 
-        with (patch("app.core.database.engine", db), patch("app.services.scanner.engine", db),
+        with (patch("app.api.routes.scans.ALLOWED_ORIGINS", ["https://example.com"]),
+              patch("app.api.routes.scans._starts", deque()),
+              patch("app.core.database.engine", db), patch("app.services.scanner.engine", db),
               patch("app.graph.runner.run_langgraph_security_audit", browser_fixture),
               patch("app.graph.nodes.recon.capture_hud_screenshot", return_value=None),
               patch("app.graph.nodes.synthesizer._get_client", return_value=None),
               TestClient(create_app()) as client):
             payload = {"url": "https://example.com/?token=private-fixture"}
             self.assertEqual(client.post("/api/scans", json={**payload, "suite": "full"}).status_code, 422)
+            self.assertEqual(client.post("/scans", json=payload).status_code, 403)
+            payload = {"url": "https://example.com/demo.html"}
             response = client.post("/api/scans", json=payload)
+            self.assertEqual(client.post("/scans", json=payload).status_code, 429)
             self.assertEqual(response.status_code, 200)
             scan_id = response.json()["id"]
             saved = client.get(f"/api/scans/{scan_id}").json()

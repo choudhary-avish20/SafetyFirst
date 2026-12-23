@@ -1,3 +1,7 @@
+import time
+from collections import deque
+from app.config import ALLOWED_ORIGINS
+
 from app.core.report_privacy import display_url, public_report
 from typing import List
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
@@ -32,6 +36,21 @@ def normalize_scan_record(scan: Scan, db: Session) -> Scan:
     return scan.model_copy(update={"status": status, "results": results})
 
 
+_starts = deque()
+
+
+def check_demo_limit(url: str):
+    origin = ALLOWED_ORIGINS[0].rstrip("/") if ALLOWED_ORIGINS else ""
+    if not (origin.startswith("https://") or origin == "http://localhost:3000") or url != origin + "/demo.html":
+        raise HTTPException(403, "Only the official demo page is available.")
+    now = time.monotonic()
+    while _starts and now - _starts[0] >= 3600:
+        _starts.popleft()
+    if len(_starts) >= 30 or (_starts and now - _starts[-1] < 15):
+        raise HTTPException(429, "Demo limit reached. Try again later or open a recent report.")
+    _starts.append(now)
+
+
 @router.post("/scans", response_model=Scan)
 async def start_scan(
     payload: ScanRequest,
@@ -46,6 +65,7 @@ async def start_scan(
             detail=f"Target URL is out of scope or invalid: {scope_err}"
         )
 
+    check_demo_limit(url_str)
     scan = Scan(
         url=display_url(url_str),
         status="queued",
