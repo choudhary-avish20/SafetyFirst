@@ -25,7 +25,7 @@ function DemoNotice() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
         <div className="text-sm leading-6">
           <strong className="text-[#ffb687]">Demo version · Proof of concept</strong>
-          <p>Rate limits are shared by all visitors. You can start one assessment every 15 seconds, up to 30 per hour.</p>
+          <p>Rate limits are shared by all visitors. You can start one assessment every 5 seconds, up to 120 per hour.</p>
         </div>
         {platform?.protocol === "https:" && !platform.username && !platform.password ? (
           <a href={platform.href} target="_blank" rel="noopener noreferrer"

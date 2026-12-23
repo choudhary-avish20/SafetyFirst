@@ -1,3 +1,4 @@
+from math import ceil
 import time
 from collections import deque
 from app.config import ALLOWED_ORIGINS
@@ -36,6 +37,8 @@ def normalize_scan_record(scan: Scan, db: Session) -> Scan:
     return scan.model_copy(update={"status": status, "results": results})
 
 
+DEMO_HOURLY_LIMIT = 120
+DEMO_COOLDOWN = 5
 _starts = deque()
 
 
@@ -46,9 +49,23 @@ def check_demo_limit(url: str):
     now = time.monotonic()
     while _starts and now - _starts[0] >= 3600:
         _starts.popleft()
-    if len(_starts) >= 30 or (_starts and now - _starts[-1] < 15):
-        raise HTTPException(429, "Demo limit reached. Try again later or open a recent report.")
-    _starts.append(now)
+    if len(_starts) >= DEMO_HOURLY_LIMIT:
+        wait = ceil(3600 - (now - _starts[0]))
+        message = "The demo has reached its shared hourly limit."
+    elif _starts and now - _starts[-1] < DEMO_COOLDOWN:
+        wait = ceil(DEMO_COOLDOWN - (now - _starts[-1]))
+        message = "Another assessment just started."
+    else:
+        _starts.append(now)
+        return
+
+    minutes, seconds = divmod(wait, 60)
+    delay = f"{minutes} min {seconds} sec" if minutes else f"{seconds} sec"
+    raise HTTPException(
+        429, f"{message} Try again in {delay} or open a recent report in History.",
+        headers={"Retry-After": str(wait)},
+    )
+
 
 
 @router.post("/scans", response_model=Scan)

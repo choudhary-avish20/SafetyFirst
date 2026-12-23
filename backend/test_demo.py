@@ -17,15 +17,20 @@ class DemoLimits(TestCase):
                 with self.assertRaises(HTTPException) as error:
                     scans.check_demo_limit(url)
                 self.assertEqual(error.exception.status_code, 403)
-            for index in range(30):
-                clock.return_value = index * 15
+            for index in range(120):
+                clock.return_value = index * 5
                 scans.check_demo_limit(target)
                 with self.assertRaises(HTTPException) as error:
                     scans.check_demo_limit(target)
                 self.assertEqual(error.exception.status_code, 429)
-            clock.return_value = 450
+                if index == 0:
+                    self.assertEqual(error.exception.headers["Retry-After"], "5")
+                    self.assertIn("Another assessment", error.exception.detail)
+            clock.return_value = 600
             with self.assertRaises(HTTPException) as error:
                 scans.check_demo_limit(target)
             self.assertEqual(error.exception.status_code, 429)
+            self.assertEqual(error.exception.headers["Retry-After"], "3000")
+            self.assertIn("hourly limit", error.exception.detail)
             clock.return_value = 3600
             scans.check_demo_limit(target)
