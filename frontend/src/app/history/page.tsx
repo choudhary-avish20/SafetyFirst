@@ -52,7 +52,7 @@ export default function HistoryPage() {
         <div>
           <p className="text-xs font-mono uppercase tracking-[0.18em] text-[#ea7336]">Workspace</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#0f1c28]">Assessment history</h1>
-          <p className="mt-2 text-sm text-[#5d6b7b]">Review recent runs, coverage, findings and interruptions.</p>
+          <p className="mt-2 text-sm text-[#5d6b7b]">Only sample storefront runs appear here. Use the direct report link for a custom website.</p>
         </div>
         {/* Controls */}
         <div className="flex flex-wrap items-center justify-between gap-4">

@@ -73,6 +73,7 @@ export interface Scan {
 }
 
 export interface ScanRequest {
+  authorized?: boolean;
   url: string;
 }
 

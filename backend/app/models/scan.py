@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from typing import Optional, Dict, Any
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel, HttpUrl, StrictBool
 from sqlmodel import SQLModel, Field, Column, JSON
 
 class Scan(SQLModel, table=True):
@@ -13,3 +13,4 @@ class Scan(SQLModel, table=True):
 
 class ScanRequest(BaseModel, extra="forbid"):
     url: HttpUrl
+    authorized: StrictBool = False

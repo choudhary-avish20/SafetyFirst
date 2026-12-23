@@ -4,11 +4,12 @@ SafetyFirst helps developers review cookies and response headers on a page they 
 
 ## Competition demo
 
-This branch runs a live proof of concept on a single sample storefront at `/demo.html`. The API accepts one start every 5 seconds and 120 per rolling hour across all visitors. Limits reset on restart. Use one backend process. History is shared and temporary.
+This branch runs a live proof of concept on the sample storefront at `/demo.html` or a public page the visitor has permission to review. The API accepts one start every 5 seconds and 120 per rolling hour across all visitors. Limits reset on restart. Use one backend process. History is shared and temporary.
 
 1. Deploy the `demo` branch on Render using the root `render.yaml`. Set `TINYFISH_API_KEY` on Render only. Set `ALLOWED_ORIGINS` to the exact HTTPS frontend origin without a trailing slash. Use `https://placeholder.invalid` until Vercel assigns a URL.
 2. Deploy `frontend` from `demo` on Vercel. Set `NEXT_PUBLIC_API_URL` to the Render service origin. Update Render with the final Vercel production origin and open that exact address for judging.
-3. When the separate full platform is ready, set `NEXT_PUBLIC_PLATFORM_URL` to its HTTPS frontend URL on Vercel and redeploy the demo. The banner will replace “Full platform coming soon” with “Open full platform”. The link opens a new tab and does not change demo permissions.
+
+Custom assessments use TinyFish only and require explicit permission confirmation. Enter a public HTTP(S) page without credentials, a custom port, query or fragment. Only storefront reports appear in History. Custom reports and screenshots are temporary and accessible by direct link without authentication. Avoid sensitive data.
 
 For local testing use http://localhost:3000 as the first allowed origin. The demo limits are always enabled on this branch.
 

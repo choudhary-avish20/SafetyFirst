@@ -291,7 +291,7 @@ function ScanPreview() {
 /* ------------------------------------------------------------------ */
 
 const steps = [
-  { title: "Start an assessment", text: "Run a live check on the sample storefront." },
+  { title: "Start an assessment", text: "Choose the sample storefront or enter a website you can assess." },
   { title: "We verify it", text: "Browser checks review cookies and response headers." },
   { title: "Read the report", text: "See coverage, findings and what needs manual review." },
 ];
@@ -366,7 +366,7 @@ export default function HomePage() {
             <div className="mx-auto max-w-3xl text-center">
               <Reveal>
                 <h1 className="hero-heading text-4xl font-semibold tracking-[-0.04em] text-[#0f1c28] sm:text-6xl">
-                  See how a browser checks a storefront.
+                  Check your site’s cookies and headers.
                 </h1>
               </Reveal>
               <Reveal delay={120}>
@@ -415,18 +415,18 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Recent assessments */}
+        {/* Recent sample assessments */}
         <section className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-8">
           <Reveal className="mb-5 flex items-end justify-between">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-2xl font-semibold tracking-tight">Recent assessments</h2>
+                <h2 className="text-2xl font-semibold tracking-tight">Recent sample assessments</h2>
                 <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-[#748294]">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#3f9e6b] motion-reduce:animate-none" />
                   Live
                 </span>
               </div>
-              <p className="mt-1 text-sm text-[#748294]">Your latest security checks, updated automatically.</p>
+              <p className="mt-1 text-sm text-[#748294]">Only sample storefront reports appear here.</p>
             </div>
             <Link
               href="/history"

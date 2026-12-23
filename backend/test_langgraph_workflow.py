@@ -118,7 +118,8 @@ class TestAssessmentAPI(unittest.TestCase):
 
         db = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
 
-        async def browser_fixture(target_url, on_step_callback, on_session_callback):
+        async def browser_fixture(target_url, on_step_callback, on_session_callback, use_local_fallback):
+            self.assertEqual(use_local_fallback, target_url == "https://example.com/demo.html")
             on_session_callback({"provider": "fixture"})
             result = await create_security_audit_graph().ainvoke({
                 "target_url": target_url, "http_status": 200, "doc_headers": {"content-type": "text/html"},
@@ -154,6 +155,17 @@ class TestAssessmentAPI(unittest.TestCase):
             self.assertIn("event: done", stream)
             self.assertIn("elapsed_ms", stream)
             self.assertNotIn("private-fixture", str((response.json(), history, saved, stream)))
+            with patch("app.api.routes.scans.validate_public_page"):
+                custom = {"url": "https://owned.example/page", "authorized": True}
+                self.assertEqual(client.post("/api/scans", json=custom).status_code, 429)
+                with patch("app.api.routes.scans._starts", deque()):
+                    result = client.post("/api/scans", json=custom)
+                self.assertEqual(result.status_code, 200)
+                custom_id = result.json()["id"]
+                report = client.get(f"/api/scans/{custom_id}").json()
+                self.assertEqual(report["status"], "completed")
+                self.assertEqual(len(report["results"]["asvs_results"]), 10)
+                self.assertEqual([row["id"] for row in client.get("/scans").json()], [scan_id])
         db.dispose()
 
 

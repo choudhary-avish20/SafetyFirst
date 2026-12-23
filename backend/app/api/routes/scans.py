@@ -1,3 +1,4 @@
+import secrets
 from math import ceil
 import time
 from collections import deque
@@ -10,7 +11,7 @@ from sqlmodel import Session, select
 
 from app.core.database import get_session
 from app.models.scan import Scan, ScanRequest
-from app.core.scope import validate_target_scope
+from app.core.scope import validate_target_scope, validate_public_page
 from app.services.scanner import execute_scan_task
 from app.services.checks import deduplicate_findings
 
@@ -42,10 +43,12 @@ DEMO_COOLDOWN = 5
 _starts = deque()
 
 
-def check_demo_limit(url: str):
+def sample_url() -> str:
     origin = ALLOWED_ORIGINS[0].rstrip("/") if ALLOWED_ORIGINS else ""
-    if not (origin.startswith("https://") or origin == "http://localhost:3000") or url != origin + "/demo.html":
-        raise HTTPException(403, "Only the official demo page is available.")
+    return origin + "/demo.html"
+
+
+def check_demo_limit():
     now = time.monotonic()
     while _starts and now - _starts[0] >= 3600:
         _starts.popleft()
@@ -82,8 +85,18 @@ async def start_scan(
             detail=f"Target URL is out of scope or invalid: {scope_err}"
         )
 
-    check_demo_limit(url_str)
+    if url_str != sample_url():
+        if not payload.authorized:
+            raise HTTPException(403, "Confirm you have permission to assess this website.")
+        try:
+            await validate_public_page(url_str)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+
+    check_demo_limit()
     scan = Scan(
+        # Unlisted report links must not be sequential. Stay within JS safe integers.
+        id=secrets.randbelow(2**53 - 1) + 1,
         url=display_url(url_str),
         status="queued",
         results={"agent_trace": [], "findings": [], "asvs_results": []}
@@ -96,6 +109,7 @@ async def start_scan(
         execute_scan_task,
         scan.id,
         url_str,
+        use_local_fallback=url_str == sample_url(),
     )
     return scan
 
@@ -184,5 +198,5 @@ async def stream_scan_progress(scan_id: int):
 
 @router.get("/scans", response_model=List[Scan])
 def list_scans(db: Session = Depends(get_session)):
-    scans = db.exec(select(Scan).order_by(Scan.created_at.desc()).limit(20)).all()
+    scans = db.exec(select(Scan).where(Scan.url == sample_url()).order_by(Scan.created_at.desc()).limit(20)).all()
     return [public_scan(normalize_scan_record(s, db)) for s in scans]

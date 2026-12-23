@@ -47,6 +47,9 @@ async def run_langgraph_security_audit(
         and not _is_local_url(target_url)
     )
 
+    if not can_use_tinyfish and not use_local_fallback:
+        raise RuntimeError("Custom assessments require the cloud browser service.")
+
     async with async_playwright() as p:
         browser = None
         try:

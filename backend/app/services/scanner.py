@@ -76,6 +76,7 @@ def _save_scan_report(scan_id: int, report: Dict[str, Any]) -> None:
 async def execute_scan_task(
     scan_id: int,
     target_url: str,
+    use_local_fallback: bool = False,
 ) -> None:
     """Run the single browser assessment after scope validation."""
     started = monotonic()
@@ -107,6 +108,7 @@ async def execute_scan_task(
             from app.graph.runner import run_langgraph_security_audit
             report = await run_langgraph_security_audit(
                 target_url=target_url,
+                use_local_fallback=use_local_fallback,
                 on_step_callback=lambda trace: save_live_trace(scan_id, trace),
                 on_session_callback=lambda session_info: save_browser_session(scan_id, session_info),
             )
