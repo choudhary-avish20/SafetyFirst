@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { durationLabel, historyDetails, stepLabel, technicalRows } from "../src/lib/assessment.ts";
+import { durationLabel, failureMessage, historyDetails, stepLabel, technicalRows } from "../src/lib/assessment.ts";
 
 test("saved elapsed time never invents a duration for an older report", () => {
   assert.equal(durationLabel(undefined), "Duration unavailable");
@@ -26,8 +26,8 @@ test("history shows scoped results and elapsed time", () => {
     "50% coverage · 2 findings · 5 for manual review · 00:31");
 });
 test("failed history entries show a reason and duration without invented results", () => {
-  assert.equal(historyDetails({status:"failed", error:"Navigation timeout", results:{elapsed_ms:24667}}),
-    "Navigation timeout · 00:24");
+  assert.match(historyDetails({status:"failed", error:"Navigation timeout", results:{elapsed_ms:24667}}),
+    /couldn’t access.*timeout.*permissions.*00:24/);
 });
 test("missing history data stays distinct from zero coverage", () => {
   assert.match(historyDetails({status:"completed",results:null}), /Coverage unavailable/);
@@ -50,4 +50,11 @@ test("credit AI prioritization only for a recorded failure", () => {
   assert.match(priorityNote(sample),/recorded failures/);
   assert.match(priorityNote({ai_synthesis_status:"FAILED"}),/AI unavailable/);
   assert.equal(priorityNote(null),"Browser results only");
+});
+
+test("site access failures explain permission uncertainty and preserve unrelated errors", () => {
+  assert.match(failureMessage(null), /may not have permission/);
+  assert.match(failureMessage("HTTP 403 Forbidden"), /may not have permission.*403/);
+  assert.equal(failureMessage("Browser launch failed"), "Browser launch failed");
+  assert.equal(failureMessage("Could not resolve the website address."), "Could not resolve the website address.");
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { failureMessage } from "@/lib/assessment";
 import { useScanStore } from "@/stores/scan-store";
 import {
   Globe,
@@ -46,7 +47,7 @@ export function TargetWebsiteBar() {
     status === "completed"
       ? "Browser assessment finished"
       : status === "failed"
-      ? (scanError || "Target cannot be reached. Session terminated.")
+      ? failureMessage(scanError)
       : status === "not_assessed" ? "Visit finished without enough evidence"
       : latestStep?.reason || "Auditing Web Application Security Architecture";
 
@@ -92,7 +93,9 @@ export function TargetWebsiteBar() {
               )}
             </div>
 
-            <p className="text-[11px] font-mono text-[#5d6b7b] truncate mt-0.5 max-w-sm sm:max-w-md">
+            <p className={status === "failed"
+              ? "mt-1 max-w-lg break-words text-sm text-red-800"
+              : "text-[11px] font-mono text-[#5d6b7b] truncate mt-0.5 max-w-sm sm:max-w-md"}>
               {phaseLabel}
             </p>
           </div>

@@ -5,7 +5,7 @@ import { ReportMetrics } from "@/components/report/report-metrics";
 import Link from "next/link";
 import { getScan } from "@/lib/api";
 import type { Scan } from "@/lib/types";
-import { technicalRows } from "@/lib/assessment";
+import { failureMessage, technicalRows } from "@/lib/assessment";
 import { ASVSTable } from "@/components/report/asvs-table";
 import { Chip, type ChipStatus } from "@/components/ui/chip";
 import { Button } from "@/components/ui/button";
@@ -160,7 +160,7 @@ export function TechnicalReportClientView({ scanId }: TechnicalReportClientViewP
           </div>
 
           {scan.status === "failed" ? (
-            <p className="max-w-sm text-sm text-red-800">{scan.error || "Assessment interrupted."}</p>
+            <p className="max-w-sm text-sm text-red-800">{failureMessage(scan.error || scan.results?.error)}</p>
           ) : (
             <ReportMetrics rows={asvsResults} />
           )}

@@ -33,13 +33,26 @@ export function durationLabel(ms: unknown) {
   return [Math.floor(seconds / 60), seconds % 60].map(v => String(v).padStart(2, "0")).join(":");
 }
 
+export function failureMessage(error: unknown) {
+  const reason = typeof error === "string" ? error.trim() : "";
+  const access = "SafetyFirst couldn’t access this site. You may not have permission to access it.";
+  if (!reason) return access;
+  if (/navigation timeout|page\.goto: timeout/i.test(reason)) {
+    return "SafetyFirst couldn’t access this site before the timeout. The site may be slow or restrict access. Check your permissions and try again.";
+  }
+  if (/access denied|forbidden|unauthorized|HTTP (401|403)|refused the connection|could not open the page|cannot be reached|without a document response/i.test(reason)) {
+    return access + " " + reason;
+  }
+  return reason;
+}
+
 export function historyDetails(scan: Scan) {
   if (scan.status === "queued") return "Waiting to start";
   if (scan.status === "running") return "Assessment in progress";
   const results = scan.results;
   const duration = durationLabel(results?.elapsed_ms);
   if (scan.status === "failed") {
-    const reason = scan.error || results?.error || "Assessment interrupted";
+    const reason = failureMessage(scan.error || results?.error);
     return [reason, duration].join(" · ");
   }
   const rows = results?.asvs_results ?? [];

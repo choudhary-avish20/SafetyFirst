@@ -5,7 +5,7 @@ import { ReportMetrics } from "@/components/report/report-metrics";
 import Link from "next/link";
 import { getScan } from "@/lib/api";
 import type { Scan } from "@/lib/types";
-import { durationLabel, priorityNote } from "@/lib/assessment";
+import { durationLabel, failureMessage, priorityNote } from "@/lib/assessment";
 import { ExecutiveLapsesGrid } from "@/components/report/executive-lapses-grid";
 import { Chip, type ChipStatus } from "@/components/ui/chip";
 import { Button } from "@/components/ui/button";
@@ -167,7 +167,7 @@ export function ReportClientView({ scanId }: ReportClientViewProps) {
                 Assessment interrupted · {durationLabel(scan.results?.elapsed_ms)}
               </h3>
               <p className="text-xs sm:text-[13px] text-[#b91c1c] leading-relaxed font-mono">
-                {String(scan.error || results.error || "The browser could not establish a connection to the target server. No security audit could be completed.")}
+                {failureMessage(scan.error || results.error)}
               </p>
             </div>
           </div>
