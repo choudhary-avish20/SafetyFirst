@@ -5,14 +5,15 @@ import { ReportMetrics } from "@/components/report/report-metrics";
 import Link from "next/link";
 import { getScan } from "@/lib/api";
 import type { Scan } from "@/lib/types";
-import { durationLabel, priorityNote } from "@/lib/assessment";
+import { durationLabel, priorityNote, technicalRows } from "@/lib/assessment";
+import { ASVSTable } from "@/components/report/asvs-table";
 import { ExecutiveLapsesGrid } from "@/components/report/executive-lapses-grid";
 import { Chip, type ChipStatus } from "@/components/ui/chip";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/utils";
 import {
   ArrowLeft,
-  ArrowRight,
+  ChevronDown,
   Printer,
   Radio,
   ExternalLink,
@@ -27,6 +28,11 @@ interface ReportClientViewProps {
 }
 
 export function ReportClientView({ scanId }: ReportClientViewProps) {
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    if (expanded) document.getElementById("technical-report")?.scrollIntoView({ block: "start" });
+  }, [expanded]);
+
   const isInvalidId = !scanId || isNaN(scanId);
   const [scan, setScan] = useState<Scan | null>(null);
   const [loading, setLoading] = useState(!isInvalidId);
@@ -193,31 +199,39 @@ export function ReportClientView({ scanId }: ReportClientViewProps) {
           <ExecutiveLapsesGrid findings={findings} asvsResults={asvsResults} />
         )}
 
-        {/* Technical Matrix Callout Card */}
+        {/* Use the same snapshot for the summary and its control details. */}
         {scan.status !== "failed" && (
-          <div className="rounded-2xl bg-[#ffffff] border border-[#dfe5ec] p-6 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-5 shadow-2xs">
-            <div className="space-y-1.5 text-center sm:text-left">
-              <div className="flex items-center justify-center sm:justify-start gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#ea7336]" />
-                <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[#15202b]">
-                  OWASP ASVS Verification Matrix
-                </h3>
-                <span className="px-2 py-0.5 rounded-full bg-[#f3f6f9] border border-[#dfe5ec] text-[10px] font-mono text-[#5d6b7b]">
-                  {asvsResults.length} Controls
-                </span>
+          <section id="technical-report" className="scroll-mt-4 space-y-4">
+            <div className="rounded-2xl bg-[#ffffff] border border-[#dfe5ec] p-6 sm:p-7 flex flex-col lg:flex-row items-center justify-between gap-5 shadow-2xs">
+              <div className="space-y-1.5 text-center sm:text-left">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <ShieldCheck className="h-4 w-4 text-[#ea7336]" />
+                  <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[#15202b]">
+                    OWASP ASVS Verification Matrix
+                  </h3>
+                  <span className="px-2 py-0.5 rounded-full bg-[#f3f6f9] border border-[#dfe5ec] text-[10px] font-mono text-[#5d6b7b]">
+                    {asvsResults.length} Controls
+                  </span>
+                </div>
+                <p className="text-xs text-[#5d6b7b] max-w-xl leading-relaxed">
+                  Review the observations, unresolved controls and suggested fixes for this assessment.
+                </p>
               </div>
-              <p className="text-xs text-[#5d6b7b] max-w-xl leading-relaxed">
-                Review the observations, unresolved controls and suggested fixes for this assessment.
-              </p>
-            </div>
 
-            <Link href={`/scan/${scan.id}/report/technical`} className="shrink-0">
-              <Button variant="primary" size="md" className="gap-2 font-semibold shadow-xs">
-                <span>Get Detailed Technical report</span>
-                <ArrowRight className="h-4 w-4" />
+              <Button type="button" variant="primary" className="shrink-0 gap-2 font-semibold shadow-xs print:hidden"
+                aria-expanded={expanded} aria-controls="control-matrix" onClick={() => setExpanded(open => !open)}>
+                {expanded ? "Hide technical report" : "View detailed technical report"}
+                <ChevronDown aria-hidden="true" className={expanded ? "h-4 w-4 rotate-180" : "h-4 w-4"} />
               </Button>
-            </Link>
-          </div>
+            </div>
+            <div id="control-matrix" hidden={!expanded} className="space-y-3">
+              <ASVSTable items={technicalRows(scan.results)} />
+              <a href={`/scan/${scan.id}/report/technical`} target="_blank" rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 underline underline-offset-4 print:hidden">
+                Open technical report in a new tab <ExternalLink className="h-4 w-4" />
+              </a>
+            </div>
+          </section>
         )}
       </main>
 
